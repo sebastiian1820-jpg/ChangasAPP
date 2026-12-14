@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>AlToque - Trabajos Rápidos en el Día</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    
+    /* Header */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 6px; }
+    .brand span { background: #3b82f6; color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; }
+    .user-chip {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255,255,255,0.12);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    /* Container */
+    .container { max-width: 540px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    h2 { font-size: 1.05rem; margin-bottom: 10px; color: var(--primary); }
+    h3 { font-size: 0.95rem; margin-bottom: 6px; }
+    p.sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+
+    /* Forms */
+    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; width: auto; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* Breakdown Box */
+    .breakdown {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+    .b-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .b-row.total { border-top: 1px solid #cbd5e1; padding-top: 6px; margin-top: 6px; font-weight: 800; font-size: 0.95rem; color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .b-open { background: #e0f2fe; color: #0369a1; }
+    .b-offer { background: var(--amber-bg); color: #b45309; }
+    .b-escrow { background: #ede9fe; color: #6d28d9; }
+    .b-active { background: #dcfce7; color: #15803d; }
+    .b-done { background: #f1f5f9; color: #334155; }
+    .b-dispute { background: var(--red-bg); color: #b91c1c; }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 0;
+      z-index: 50;
+    }
+    .nav-item {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      gap: 2px;
+    }
+    .nav-item.active { color: var(--accent); }
+
+    /* Modal / Drawer */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: #fff; width: 100%; max-width: 440px; border-radius: 16px;
+      padding: 20px; max-height: 90vh; overflow-y: auto;
+    }
+
+    .user-list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+    }
+    .user-list-item.selected { border-color: var(--accent); background: #eff6ff; }
+    .toast {
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.85rem; z-index: 200; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <div class="brand">⚡ AlToque <span>Beta Móvil</span></div>
+    <button class="user-chip" onclick="openUserModal()" id="activeUserChip">👤 Crear usuario</button>
+  </div>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="btnModeHire" onclick="setMode('hire')">🛠️ Contratar</button>
+    <button class="mode-btn" id="btnModeWork" onclick="setMode('work')">💪 Trabajar</button>
+  </div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<main class="container" id="appMain"></main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" id="navHome" onclick="setTab('home')">
+    <span style="font-size:1.2rem;">📋</span>
+    <span id="navHomeLabel">Publicar / Trabajos</span>
+  </button>
+  <button class="nav-item" id="navActive" onclick="setTab('active')">
+    <span style="font-size:1.2rem;">🤝</span>
+    <span>En Curso</span>
+  </button>
+  <button class="nav-item" id="navNotes" onclick="setTab('notes')">
+    <span style="font-size:1.2rem;">📝</span>
+    <span>Notas Prueba</span>
+  </button>
+</nav>
+
+<!-- Modal Gestión de Usuarios (Sin validación de identidad, solo creación rápida) -->
+<div class="overlay" id="userModal">
+  <div class="modal">
+    <h2>👤 Usuarios de Prueba</h2>
+    <p class="sub">Creá uno o más usuarios para probar ambos lados de la app desde el mismo celular (sin validación de DNI por ahora).</p>
+
+    <div id="savedUsersList" style="margin-bottom:14px;"></div>
+
+    <div style="border-top:1px solid var(--border); padding-top:12px;">
+      <h3>+ Nuevo usuario</h3>
+      <label>Nombre y Apellido</label>
+      <input type="text" id="uName" placeholder="Ej: Matias Canalda" />
+      <label>Teléfono / WhatsApp</label>
+      <input type="tel" id="uPhone" placeholder="Ej: 3525 123456" />
+      <label>Alias o CBU (para recibir pagos)</label>
+      <input type="text" id="uAlias" placeholder="Ej: matias.altoque.mp" />
+      <button class="btn btn-primary" onclick="createUser()">Guardar y usar este usuario</button>
+    </div>
+
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeUserModal()">Cerrar</button>
+  </div>
+</div>
+
+<!-- Modal Contraoferta -->
+<div class="overlay" id="offerModal">
+  <div class="modal">
+    <h2>💬 Hacer Contraoferta</h2>
+    <p class="sub" id="offerJobTitle"></p>
+    <label>Nuevo monto base del trabajo ($)</label>
+    <input type="number" id="offerAmountInput" oninput="updateOfferPreview()" />
+    <div class="breakdown" id="offerBreakdown"></div>
+    <label>Comentario o aclaración (opcional)</label>
+    <input type="text" id="offerNoteInput" placeholder="Ej: Incluyo flete chico y herramientas" />
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="submitCounterOffer()">Enviar contraoferta</button>
+      <button class="btn btn-outline" onclick="closeOfferModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Estado y Almacenamiento Local ---
+  const STORAGE_KEY = "altoque_pwa_v1";
+
+  const defaultState = {
+    mode: "hire", // 'hire' | 'work'
+    tab: "home",  // 'home' | 'active' | 'notes'
+    currentUserId: null,
+    users: [],
+    jobs: [
+      {
+        id: "JOB-101",
+        title: "Sacar 15 bolsas de escombros a volquete",
+        category: "Escombros / Carga",
+        zone: "Centro / Jesús María",
+        urgency: "Hoy antes de las 18:00",
+        tools: "Traer guantes y pala si tiene",
+        baseAmount: 50000,
+        creatorId: "DEMO-1",
+        creatorName: "Carlos Gómez",
+        workerId: null,
+        workerName: null,
+        status: "open", // open | counter_offer | awaiting_escrow | in_progress | completed | disputed
+        counterAmount: null,
+        counterNote: "",
+        hireConfirmed: false,
+        workConfirmed: false,
+        disputeReason: ""
+      }
+    ],
+    notes: [],
+    offerTargetJobId: null
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return { ...defaultState, ...JSON.parse(raw) };
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  function formatMoney(n) {
+    return "$" + Math.round(Number(n || 0)).toLocaleString("es-AR");
+  }
+
+  // Escenario C: +5% Contratante | -12% Trabajador
+  function calcFees(base) {
+    const b = Number(base || 0);
+    const hireFee = Math.round(b * 0.05);
+    const hireTotal = b + hireFee;
+    const workFee = Math.round(b * 0.12);
+    const workNet = b - workFee;
+    const appRevenue = hireFee + workFee;
+    return { base: b, hireFee, hireTotal, workFee, workNet, appRevenue };
+  }
+
+  function getCurrentUser() {
+    return state.users.find(u => u.id === state.currentUserId) || null;
+  }
+
+  // --- Navegación y Modos ---
+  function setMode(m) {
+    state.mode = m;
+    saveState();
+    render();
+  }
+
+  function setTab(t) {
+    state.tab = t;
+    saveState();
+    render();
+  }
+
+  // --- Gestión de Usuarios (Sin validación de identidad) ---
+  function openUserModal() {
+    renderUsersList();
+    document.getElementById("userModal").classList.add("show");
+  }
+
+  function closeUserModal() {
+    document.getElementById("userModal").classList.remove("show");
+  }
+
+  function renderUsersList() {
+    const box = document.getElementById("savedUsersList");
+    if (state.users.length === 0) {
+      box.innerHTML = '<p style="font-size:0.85rem;color:var(--muted);">Todavía no creaste ningún usuario.</p>';
+      return;
+    }
+    box.innerHTML = state.users.map(u => `
+      <div class="user-list-item ${u.id === state.currentUserId ? 'selected' : ''}">
+        <div>
+          <strong>${u.name}</strong><br/>
+          <span style="font-size:0.78rem;color:var(--muted);">Tel: ${u.phone} • Alias: ${u.alias || 'Sin alias'}</span>
+        </div>
+        <button class="btn btn-sm ${u.id === state.currentUserId ? 'btn-green' : 'btn-outline'}" onclick="selectUser('${u.id}')">
+          ${u.id === state.currentUserId ? 'Activo' : 'Usar'}
+        </button>
+      </div>
+    `).join("");
+  }
+
+  function createUser() {
+    const name = document.getElementById("uName").value.trim();
+    const phone = document.getElementById("uPhone").value.trim();
+    const alias = document.getElementById("uAlias").value.trim();
+    if (!name || !phone) {
+      toast("Completá nombre y teléfono");
+      return;
+    }
+    const newUser = {
+      id: "USR-" + Date.now(),
+      name,
+      phone,
+      alias: alias || "sin.alias"
+    };
+    state.users.push(newUser);
+    state.currentUserId = newUser.id;
+    saveState();
+    document.getElementById("uName").value = "";
+    document.getElementById("uPhone").value = "";
+    document.getElementById("uAlias").value = "";
+    closeUserModal();
+    toast("Usuario creado: " + name);
+    render();
+  }
+
+  function selectUser(id) {
+    state.currentUserId = id;
+    saveState();
+    closeUserModal();
+    render();
+  }
+
+  function requireUser() {
+    if (!getCurrentUser()) {
+      toast("Primero creá un usuario para operar");
+      openUserModal();
+      return false;
+    }
+    return true;
+  }
+
+  // --- Acciones de Trabajos ---
+  function updatePublishBreakdown() {
+    const val = Number(document.getElementById("jobAmount")?.value || 0);
+    const f = calcFees(val);
+    const el = document.getElementById("publishBreakdown");
+    if (!el) return;
+    el.innerHTML = `
+      <div class="b-row"><span>Monto base del trabajo:</span><span>${formatMoney(f.base)}</span></div>
+      <div class="b-row"><span>Servicio y custodia cuenta neutra (+5%):</span><span>+ ${formatMoney(f.hireFee)}</span></div>
+      <div class="b-row total"><span>Total a transferir al acordar:</span><span>${formatMoney(f.hireTotal)}</span></div>
+      <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">El trabajador recibirá ${formatMoney(f.workNet)} netos (descuento 12%).</div>
+    `;
+  }
+
+  function publishJob() {
+    if (!requireUser()) return;
+    const u = getCurrentUser();
+    const title = document.getElementById("jobTitle").value.trim();
+    const category = document.getElementById("jobCategory").value;
+    const zone = document.getElementById("jobZone").value.trim();
+    const urgency = document.getElementById("jobUrgency").value.trim();
+    const tools = document.getElementById("jobTools").value.trim();
+    const baseAmount = Number(document.getElementById("jobAmount").value || 0);
+
+    if (!title || !zone || baseAmount <= 0) {
+      toast("Completá descripción, zona y monto válido");
+      return;
+    }
+
+    state.jobs.unshift({
+      id: "JOB-" + Math.floor(100 + Math.random() * 900),
+      title,
+      category,
+      zone,
+      urgency: urgency || "Hoy",
+      tools: tools || "No requiere",
+      baseAmount,
+      creatorId: u.id,
+      creatorName: u.name,
+      workerId: null,
+      workerName: null,
+      status: "open",
+      counterAmount: null,
+      counterNote: "",
+      hireConfirmed: false,
+      workConfirmed: false,
+      disputeReason: ""
+    });
+
+    saveState();
+    toast("Trabajo publicado en el día");
+    render();
+  }
+
+  function acceptDirect(jobId) {
+    if (!requireUser()) return;
+    const u = getCurrentUser();
+    const job = state.jobs.find(j => j.id === jobId);
+    if (!job) return;
+    job.workerId = u.id;
+    job.workerName = u.name;
+    job.status = "awaiting_escrow";
+    saveState();
+    toast("Trabajo aceptado. Esperando transferencia a cuenta neutra.");
+    state.tab = "active";
+    render();
+  }
+
+  function openOfferModal(jobId) {
+    if (!requireUser()) return;
+    const job = state.jobs.find(j => j.id === jobId);
+    if (!job) return;
+    state.offerTargetJobId = jobId;
+    document.getElementById("offerJobTitle").textContent = job.title + " (Oferta actual: " + formatMoney(job.baseAmount) + ")";
+    document.getElementById("offerAmountInput").value = job.baseAmount;
+    document.getElementById("offerNoteInput").value = "";
+    updateOfferPreview();
+    document.getElementById("offerModal").classList.add("show");
+  }
+
+  function closeOfferModal() {
+    document.getElementById("offerModal").classList.remove("show");
+  }
+
+  function updateOfferPreview() {
+    const val = Number(document.getElementById("offerAmountInput").value || 0);
+    const f = calcFees(val);
+    document.getElementById("offerBreakdown").innerHTML = `
+      <div class="b-row"><span>Nuevo monto base propuesto:</span><span>${formatMoney(f.base)}</span></div>
+      <div class="b-row"><span>Comisión plataforma (-12%):</span><span>- ${formatMoney(f.workFee)}</span></div>
+      <div class="b-row total"><span>Vas a recibir en mano:</span><span>${formatMoney(f.workNet)}</span></div>
+      <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">El contratante pagará ${formatMoney(f.hireTotal)} (+5%).</div>
+    `;
+  }
+
+  function submitCounterOffer() {
+    const u = getCurrentUser();
+    const job = state.jobs.find(j => j.id === state.offerTargetJobId);
+    const amount = Number(document.getElementById("offerAmountInput").value || 0);
+    const note = document.getElementById("offerNoteInput").value.trim();
+    if (!job || amount <= 0) return;
+
+    job.workerId = u.id;
+    job.workerName = u.name;
+    job.counterAmount = amount;
+    job.counterNote = note;
+    job.status = "counter_offer";
+    saveState();
+    closeOfferModal();
+    toast("Contraoferta enviada");
+    state.tab = "active";
+    render();
+  }
+
+  function acceptCounterOffer(jobId) {
+    const job = state.jobs.find(j => j.id === jobId);
+    if (!job) return;
+    job.baseAmount = job.counterAmount;
+    job.counterAmount = null;
+    job.status = "awaiting_escrow";
+    saveState();
+    toast("Contraoferta aceptada. Ahora transferí a cuenta neutra.");
+    render();
+  }
+
+  function confirmEscrowTransfer(jobId) {
+    const job = state.jobs.find(j => j.id === jobId);
+    if (!job) return;
+    job.status = "in_progress";
+    saveState();
+    toast("Fondos retenidos en cuenta neutra. ¡Trabajo en curso!");
+    render();
+  }
+
+  function confirmCompletion(jobId, role) {
+    const job = state.jobs.find(j => j.id === jobId);
+    if (!job) return;
+    if (role === "hire") job.hireConfirmed = true;
+    if (role === "work") job.workConfirmed = true;
+
+    if (job.hireConfirmed && job.workConfirmed) {
+      job.status = "completed";
+      toast("¡Doble confirmación lista! Pago neto liberado al trabajador.");
+    } else {
+      toast("Confirmación registrada. Falta que confirme la otra parte.");
+    }
+    saveState();
+    render();
+  }
+
+  function openDispute(jobId) {
+    const reason = prompt("Describí brevemente el motivo del reclamo o cancelación:");
+    if (!reason) return;
+    const job = state.jobs.find(j => j.id === jobId);
+    if (!job) return;
+    job.status = "disputed";
+    job.disputeReason = reason;
+    saveState();
+    toast("Reclamo abierto. Fondos congelados en cuenta neutra.");
+    render();
+  }
+
+  // --- Notas de Prueba ---
+  function addNote() {
+    const txt = document.getElementById("noteInput").value.trim();
+    if (!txt) return;
+    state.notes.unshift({
+      id: Date.now(),
+      text: txt,
+      mode: state.mode === "hire" ? "Contratar" : "Trabajar",
+      time: new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" })
+    });
+    saveState();
+    render();
+  }
+
+  function resetDemo() {
+    if (!confirm("¿Reiniciar todos los datos de prueba?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = JSON.parse(JSON.stringify(defaultState));
+    render();
+    toast("Datos reiniciados");
+  }
+
+  // --- Renderizado Principal ---
+  function render() {
+    const u = getCurrentUser();
+    document.getElementById("activeUserChip").textContent = u ? `👤 ${u.name}` : "👤 Crear usuario";
+
+    document.getElementById("btnModeHire").classList.toggle("active", state.mode === "hire");
+    document.getElementById("btnModeWork").classList.toggle("active", state.mode === "work");
+
+    document.getElementById("navHome").classList.toggle("active", state.tab === "home");
+    document.getElementById("navActive").classList.toggle("active", state.tab === "active");
+    document.getElementById("navNotes").classList.toggle("active", state.tab === "notes");
+
+    document.getElementById("navHomeLabel").textContent = state.mode === "hire" ? "Publicar" : "Buscar Hoy";
+
+    const main = document.getElementById("appMain");
+
+    if (state.tab === "notes") {
+      main.innerHTML = renderNotesTab();
+      return;
+    }
+
+    if (state.tab === "active") {
+      main.innerHTML = renderActiveTab();
+      return;
+    }
+
+    if (state.mode === "hire") {
+      main.innerHTML = renderHireHome();
+      updatePublishBreakdown();
+    } else {
+      main.innerHTML = renderWorkHome();
+    }
+  }
+
+  function renderHireHome() {
+    const u = getCurrentUser();
+    return `
+      ${!u ? `
+        <div class="card" style="border-left:4px solid var(--accent);">
+          <h3>👋 Bienvenido a la prueba móvil</h3>
+          <p class="sub" style="margin-bottom:8px;">Creá tu usuario rápido (sin validación de DNI) para publicar o tomar trabajos.</p>
+          <button class="btn btn-primary btn-sm" onclick="openUserModal()">Crear usuario ahora</button>
+        </div>
+      ` : ""}
+
+      <div class="card">
+        <h2>📢 Publicar trabajo rápido en el día</h2>
+        <p class="sub">Definí la tarea y el monto base. El sistema calcula el +5% de custodia automáticamente.</p>
+
+        <label>Categoría</label>
+        <select id="jobCategory">
+          <option>Mudanza / Flete chico</option>
+          <option>Escombros / Ramas / Carga</option>
+          <option>Limpieza puntual</option>
+          <option>Armado / Reparación rápida</option>
+          <option>Otro trabajo en el día</option>
+        </select>
+
+        <label>¿Qué necesitás hacer?</label>
+        <input type="text" id="jobTitle" placeholder="Ej: Cargar 20 bolsas de arena y mover muebles" />
+
+        <label>Zona / Barrio</label>
+        <input type="text" id="jobZone" placeholder="Ej: Barrio Norte, Jesús María" />
+
+        <label>Horario / Urgencia</label>
+        <input type="text" id="jobUrgency" value="Hoy mismo" />
+
+        <label>Herramientas o vehículo requerido</label>
+        <input type="text" id="jobTools" placeholder="Ej: No requiere / Traer carretilla" />
+
+        <label>Monto base ofrecido ($)</label>
+        <input type="number" id="jobAmount" value="50000" oninput="updatePublishBreakdown()" />
+
+        <div class="breakdown" id="publishBreakdown"></div>
+
+        <button class="btn btn-primary" onclick="publishJob()">Publicar trabajo ahora</button>
+      </div>
+    `;
+  }
+
+  function renderWorkHome() {
+    const openJobs = state.jobs.filter(j => j.status === "open");
+    return `
+      <div class="card" style="background:#eff6ff;border-color:#bfdbfe;">
+        <h3>💪 Trabajos disponibles hoy</h3>
+        <p class="sub" style="margin:0;">Ves el monto base y tu neto real en mano tras el <strong>-12%</strong> de comisión.</p>
+      </div>
+
+      ${openJobs.length === 0 ? `
+        <div class="card"><p class="sub" style="margin:0;">No hay trabajos abiertos ahora. Cambiá a modo <strong>Contratar</strong> para publicar uno de prueba.</p></div>
+      ` : openJobs.map(j => {
+        const f = calcFees(j.baseAmount);
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="badge b-open">${j.category}</span>
+              <span style="font-size:0.78rem;color:var(--muted);">🕒 ${j.urgency}</span>
+            </div>
+            <h3>${j.title}</h3>
+            <p class="sub" style="margin-bottom:8px;">📍 ${j.zone} • 🛠️ ${j.tools}<br/>Publicó: <strong>${j.creatorName}</strong></p>
+            <div class="breakdown">
+              <div class="b-row"><span>Oferta base del cliente:</span><span>${formatMoney(f.base)}</span></div>
+              <div class="b-row"><span>Comisión plataforma (-12%):</span><span>- ${formatMoney(f.workFee)}</span></div>
+              <div class="b-row total"><span>Cobrás neto en tu cuenta:</span><span style="color:var(--green);">${formatMoney(f.workNet)}</span></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-green" style="flex:1;" onclick="acceptDirect('${j.id}')">Aceptar ${formatMoney(f.workNet)}</button>
+              <button class="btn btn-outline" style="flex:1;" onclick="openOfferModal('${j.id}')">Contraofertar</button>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    `;
+  }
+
+  function renderActiveTab() {
+    const activeJobs = state.jobs.filter(j => j.status !== "open");
+    if (activeJobs.length === 0) {
+      return `
+        <div class="card">
+          <h2>🤝 Operaciones en curso</h2>
+          <p class="sub">Todavía no hay acuerdos activos. Aceptá o contraofertá un trabajo desde el modo <strong>Trabajar</strong> para ver el flujo de cuenta neutra y doble confirmación.</p>
+        </div>
+      `;
+    }
+
+    return activeJobs.map(j => {
+      const f = calcFees(j.baseAmount);
+      let statusBadge = "";
+      let actionHtml = "";
+
+      if (j.status === "counter_offer") {
+        const cf = calcFees(j.counterAmount);
+        statusBadge = `<span class="badge b-offer">Contraoferta pendiente</span>`;
+        actionHtml = `
+          <div class="breakdown" style="background:var(--amber-bg);border-color:#f59e0b;">
+            <strong>${j.workerName} propuso ${formatMoney(cf.base)} base</strong>
+            ${j.counterNote ? `<p style="font-size:0.82rem;margin:4px 0;">"${j.counterNote}"</p>` : ""}
+            <div class="b-row" style="margin-top:6px;"><span>Total a transferir (+5%):</span><strong>${formatMoney(cf.hireTotal)}</strong></div>
+            <div class="b-row"><span>Neto trabajador (-12%):</span><strong>${formatMoney(cf.workNet)}</strong></div>
+          </div>
+          ${state.mode === "hire" ? `
+            <button class="btn btn-primary" onclick="acceptCounterOffer('${j.id}')">Aceptar contraoferta (${formatMoney(cf.hireTotal)})</button>
+          ` : `<p class="sub">Esperando que el contratante acepte tu contraoferta.</p>`}
+        `;
+      } else if (j.status === "awaiting_escrow") {
+        statusBadge = `<span class="badge b-escrow">Esperando transferencia</span>`;
+        actionHtml = `
+          <div class="breakdown">
+            <div class="b-row"><span>Alias cuenta neutra:</span><strong>altoque.custodia.mp</strong></div>
+            <div class="b-row"><span>Referencia:</span><strong>${j.id}</strong></div>
+            <div class="b-row total"><span>Monto a transferir (+5%):</span><span>${formatMoney(f.hireTotal)}</span></div>
+          </div>
+          ${state.mode === "hire" ? `
+            <button class="btn btn-primary" onclick="confirmEscrowTransfer('${j.id}')">✅ Ya transferí (Simular acreditación)</button>
+          ` : `<p class="sub">No empieces hasta que el pago figure retenido en cuenta neutra.</p>`}
+        `;
+      } else if (j.status === "in_progress") {
+        statusBadge = `<span class="badge b-active">Pago retenido • En curso</span>`;
+        const alreadyConfirmed = state.mode === "hire" ? j.hireConfirmed : j.workConfirmed;
+        actionHtml = `
+          <div class="breakdown">
+            <div class="b-row"><span>Fondos protegidos en app:</span><strong>${formatMoney(f.hireTotal)}</strong></div>
+            <div class="b-row"><span>Neto a liberar al trabajador:</span><strong>${formatMoney(f.workNet)}</strong></div>
+            <div class="b-row"><span>Confirmación Contratante:</span><span>${j.hireConfirmed ? "✅ Sí" : "⏳ Pendiente"}</span></div>
+            <div class="b-row"><span>Confirmación Trabajador:</span><span>${j.workConfirmed ? "✅ Sí" : "⏳ Pendiente"}</span></div>
+          </div>
+          ${!alreadyConfirmed ? `
+            <button class="btn btn-green" onclick="confirmCompletion('${j.id}', '${state.mode}')">
+              ✅ Confirmar trabajo finalizado (${state.mode === 'hire' ? 'Contratante' : 'Trabajador'})
+            </button>
+          ` : `<p class="sub">Ya confirmaste. Falta la confirmación de la otra parte para liberar el dinero.</p>`}
+          <button class="btn btn-outline" style="margin-top:8px;color:var(--red);border-color:#fca5a5;" onclick="openDispute('${j.id}')">
+            ⚠️ Reportar problema / Cancelar
+          </button>
+        `;
+      } else if (j.status === "completed") {
+        statusBadge = `<span class="badge b-done">Finalizado y Liquidado</span>`;
+        actionHtml = `
+          <div class="breakdown" style="background:var(--green-bg);border-color:#86efac;">
+            <div class="b-row"><span>Transferido al trabajador:</span><strong>${formatMoney(f.workNet)}</strong></div>
+            <div class="b-row"><span>Comisión total AlToque (5% + 12%):</span><strong>${formatMoney(f.appRevenue)}</strong></div>
+          </div>
+        `;
+      } else if (j.status === "disputed") {
+        statusBadge = `<span class="badge b-dispute">En mediación • Fondos congelados</span>`;
+        actionHtml = `
+          <div class="breakdown" style="background:var(--red-bg);border-color:#fca5a5;">
+            <strong>Motivo:</strong> ${j.disputeReason}<br/>
+            <span style="font-size:0.8rem;">Los ${formatMoney(f.hireTotal)} permanecen retenidos hasta resolución.</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            ${statusBadge}
+            <span style="font-size:0.75rem;color:var(--muted);">${j.id}</span>
+          </div>
+          <h3>${j.title}</h3>
+          <p class="sub" style="margin-bottom:8px;">Contratante: <strong>${j.creatorName}</strong> • Trabajador: <strong>${j.workerName || '-'}</strong></p>
+          ${actionHtml}
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderNotesTab() {
+    return `
+      <div class="card">
+        <h2>📝 Notas y Errores Detectados</h2>
+        <p class="sub">Anotá acá mejoras o fallas que veas mientras probás la app en tu celular.</p>
+        <textarea id="noteInput" rows="3" placeholder="Ej: Agregar botón para compartir comprobante por WhatsApp..."></textarea>
+        <button class="btn btn-primary" onclick="addNote()">Guardar nota</button>
+      </div>
+
+      ${state.notes.map(n => `
+        <div class="card" style="padding:12px;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:4px;">[${n.time} • Modo ${n.mode}]</div>
+          <div style="font-size:0.9rem;">${n.text}</div>
+        </div>
+      `).join("")}
+
+      <button class="btn btn-outline" style="margin-top:8px;" onclick="resetDemo()">🔄 Reiniciar datos de prueba</button>
+    `;
+  }
+
+  // Registrar Service Worker para PWA instalable
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "AlToque - Trabajos Rápidos en el Día",
+  "short_name": "AlToque",
+  "description": "App de trabajos rápidos en el día con modo Contratar y Trabajar, cuenta neutra y doble confirmación.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
